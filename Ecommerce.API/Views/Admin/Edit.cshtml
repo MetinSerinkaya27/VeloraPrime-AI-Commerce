@@ -1,0 +1,82 @@
+@model Ecommerce.API.Models.ProductViewModel
+
+@{
+    ViewData["Title"] = "ÜRÜNÜ DÜZENLE";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .cyber-form-card {
+        background: rgba(10, 10, 10, 0.95);
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 40px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    .form-label-cyber { color: var(--neon-yellow); font-family: 'Chakra Petch'; font-weight: bold; text-transform: uppercase; }
+    .form-control-cyber { background: #111; border: 1px solid #333; color: white; padding: 15px; font-family: 'Courier New'; }
+    .form-control-cyber:focus { background: #000; border-color: var(--neon-yellow); color: white; box-shadow: 0 0 10px rgba(255, 200, 0, 0.3); outline: none; }
+    .btn-update-cyber { background: var(--neon-yellow); color: black; width: 100%; padding: 15px; border: none; font-family: 'Chakra Petch'; font-weight: bold; font-size: 1.2rem; clip-path: polygon(5% 0, 100% 0, 100% 80%, 95% 100%, 0 100%, 0 20%); transition: 0.3s; margin-top: 20px; }
+    .btn-update-cyber:hover { background: white; transform: translateY(-3px); box-shadow: 0 0 15px var(--neon-yellow); }
+</style>
+
+<div class="container mt-5 pt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-white" style="font-family:'Chakra Petch'">ÜRÜNÜ <span style="color:var(--neon-yellow)">DÜZENLE</span></h2>
+                <a href="/Admin/Index" class="btn btn-outline-secondary btn-sm" style="font-family:'Chakra Petch'">LİSTEYE DÖN</a>
+            </div>
+
+            <div class="cyber-form-card">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Product.Id" />
+
+                    <div class="mb-4">
+                        <label class="form-label-cyber">Ürün Adı</label>
+                        <input asp-for="Product.Name" class="form-control-cyber" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label-cyber">Fiyat (₺)</label>
+                            <input asp-for="Product.Price" type="number" class="form-control-cyber" required>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label-cyber">Stok Adedi</label>
+                            <input asp-for="Product.StockQuantity" type="number" class="form-control-cyber">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label-cyber">KATEGORİ</label>
+                        <select asp-for="Product.CategoryId" class="form-control-cyber" required>
+                            <option value="">-- Bir Kategori Seç --</option>
+                            @if (Model.CategoryList != null)
+                            {
+                                foreach (var item in Model.CategoryList)
+                                {
+                                    <option value="@item.Id">@item.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label-cyber">Resim URL</label>
+                        <input asp-for="Product.ImageUrl" class="form-control-cyber" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label-cyber">Açıklama</label>
+                        <textarea asp-for="Product.Description" class="form-control-cyber" rows="4"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-update-cyber">
+                        <i class="fa-solid fa-rotate me-2"></i> GÜNCELLEMEYİ KAYDET
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

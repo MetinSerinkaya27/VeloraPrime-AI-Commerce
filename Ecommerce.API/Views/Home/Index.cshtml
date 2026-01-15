@@ -1,0 +1,374 @@
+@using Ecommerce.Domain.Entities
+@model List<Product>
+
+@{
+    ViewData["Title"] = "VELORA PRIME STORE";
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"></script>
+<script src="https://unpkg.com/scrollreveal"></script>
+
+<style>
+    /* --- GENEL AYARLAR --- */
+    :root {
+        --neon-red: #ff003c;
+        --neon-blue: #00f3ff;
+        --neon-yellow: #eab308;
+        --cyber-black: #050505;
+        --cyber-dark: #0a0a0a;
+        --cyber-gray: #1a1a1a;
+    }
+
+    body {
+        background-color: var(--cyber-black) !important;
+        overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--cyber-black); }
+    ::-webkit-scrollbar-thumb { background: var(--neon-red); border-radius: 10px; }
+
+    /* --- HERO SECTION --- */
+    #hero-particles {
+        position: relative; width: 100%; height: 90vh;
+        background: var(--cyber-black); overflow: hidden;
+        border-bottom: 2px solid var(--neon-red);
+    }
+    .hero-content {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        text-align: center; z-index: 10; width: 80%;
+    }
+    .hero-glitch {
+        font-family: 'Chakra Petch', sans-serif; font-size: 5rem; font-weight: 800; color: white;
+        text-transform: uppercase; text-shadow: 2px 2px 0px var(--neon-red), -2px -2px 0px var(--neon-blue);
+        animation: glitch 1s infinite alternate-reverse;
+    }
+    @@keyframes glitch {
+        0% { text-shadow: 2px 2px 0px var(--neon-red); }
+        20% { text-shadow: -2px -2px 0px var(--neon-blue); transform: translate(2px, 2px); }
+        40% { text-shadow: 2px -2px 0px var(--neon-red); transform: translate(-2px, -2px); }
+        100% { text-shadow: -2px 2px 0px var(--neon-blue); transform: translate(0); }
+    }
+    .hero-typed { font-family: 'Courier New', monospace; color: var(--neon-blue); font-size: 1.5rem; margin-top: 20px; min-height: 30px; }
+
+    /* --- FLASH DEAL --- */
+    .flash-deal-bar {
+        background: linear-gradient(45deg, #000, #220000); color: white; padding: 20px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; align-items: center; gap: 20px;
+    }
+    .countdown-box {
+        background: rgba(255,0,60,0.1); border: 1px solid var(--neon-red); padding: 10px 20px;
+        border-radius: 5px; font-family: 'Chakra Petch'; font-weight: bold; font-size: 1.5rem;
+        min-width: 80px; text-align: center; box-shadow: 0 0 10px rgba(255,0,60,0.3);
+    }
+    .countdown-label { font-size: 0.7rem; color: #aaa; display: block; }
+
+    /* --- SLIDER STYLES --- */
+    .cyber-slider .carousel-item { height: 85vh; background: #000; position: relative; }
+    .slider-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; animation: kenBurns 15s infinite alternate; }
+    @@keyframes kenBurns { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+    .slider-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, #000 0%, rgba(0,0,0,0.6) 50%, transparent 100%); }
+    .slider-content { position: absolute; top: 40%; left: 10%; transform: translateY(-50%); z-index: 10; max-width: 700px; }
+    .slider-badge { padding: 5px 15px; font-family: 'Chakra Petch'; font-weight: 700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; display: inline-block; margin-bottom: 15px; clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%); }
+    .slider-title { font-family: 'Chakra Petch'; font-weight: 700; font-size: 4.5rem; line-height: 1; color: white; margin-bottom: 20px; text-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+    .slider-desc { color: rgba(255,255,255,0.8); font-size: 1.2rem; font-weight: 300; margin-bottom: 30px; border-left: 3px solid; padding-left: 15px; }
+    .btn-cyber { padding: 15px 40px; font-family: 'Chakra Petch'; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%); border: none; }
+    .btn-cyber:hover { transform: translateX(5px); filter: brightness(1.2); }
+    .animate-up { opacity: 0; animation: fadeInUp 0.8s forwards; }
+    .delay-1 { animation-delay: 0.2s; } .delay-2 { animation-delay: 0.4s; } .delay-3 { animation-delay: 0.6s; }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .carousel-indicators { justify-content: flex-start; margin-left: 10%; bottom: 30px; }
+    .carousel-indicators [data-bs-target] { width: 40px; height: 4px; background-color: rgba(255,255,255,0.2); border: none; margin-right: 10px; }
+    .carousel-indicators .active { background-color: var(--neon-red); width: 60px; }
+
+    /* --- SIDEBAR --- */
+    .cyber-sidebar { background: var(--cyber-dark); border: 1px solid var(--cyber-gray); padding: 30px; border-radius: 10px; position: sticky; top: 100px; }
+    .filter-header { color: white; font-family: 'Chakra Petch'; border-bottom: 2px solid var(--neon-red); padding-bottom: 10px; margin-bottom: 20px; }
+    .cyber-checkbox { display: flex; align-items: center; margin-bottom: 12px; color: #888; cursor: pointer; transition: 0.3s; }
+    .cyber-checkbox:hover { color: white; padding-left: 5px; }
+    .cyber-checkbox input { appearance: none; width: 18px; height: 18px; border: 1px solid var(--neon-red); margin-right: 10px; position: relative; }
+    .cyber-checkbox input:checked { background: var(--neon-red); }
+
+    /* --- 3D CARDS --- */
+    .card-3d-wrap { perspective: 1000px; margin-bottom: 30px; }
+    .card-3d {
+        background: rgba(255,255,255,0.02); backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; overflow: hidden;
+        position: relative; transform-style: preserve-3d; transform: translateZ(0); transition: border-color 0.3s;
+    }
+    .card-3d:hover { border-color: var(--neon-red); box-shadow: 0 0 30px rgba(255, 0, 60, 0.2); }
+    
+    .card-img-box { height: 300px; position: relative; overflow: hidden; cursor: pointer; }
+    .card-img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .card-3d:hover .card-img-box img { transform: scale(1.1); }
+
+    .card-badge-cyber {
+        position: absolute; top: 10px; left: 10px; background: var(--neon-red); color: white;
+        padding: 5px 10px; font-weight: bold; font-family: 'Chakra Petch';
+        clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%); z-index: 2;
+    }
+
+    .card-overlay-actions {
+        position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 10px;
+        transform: translateX(50px); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .card-3d:hover .card-overlay-actions { transform: translateX(0); }
+
+    .action-btn-cyber {
+        width: 40px; height: 40px; background: rgba(0,0,0,0.8); color: white; border: 1px solid #333;
+        display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; transition: 0.2s;
+    }
+    .action-btn-cyber:hover { background: var(--neon-red); border-color: var(--neon-red); }
+
+    .card-info { padding: 20px; text-align: left; }
+    .card-title-cyber { color: white; font-family: 'Chakra Petch'; font-size: 1.1rem; margin-bottom: 5px; cursor: pointer; transition: 0.2s; }
+    .card-title-cyber:hover { color: var(--neon-red); }
+    .card-price-cyber { color: var(--neon-red); font-weight: bold; font-size: 1.3rem; }
+    .card-desc-cyber { color: #666; font-size: 0.85rem; height: 40px; overflow: hidden; }
+
+    /* GERÇEK BUTON STİLİ */
+    .add-cart-btn-cyber {
+        width: 100%; background: transparent; color: white; border: 1px solid rgba(255,255,255,0.2);
+        padding: 10px; margin-top: 15px; font-family: 'Chakra Petch'; text-transform: uppercase;
+        font-weight: bold; transition: 0.3s; cursor: pointer; display: block; text-decoration: none; text-align: center;
+    }
+    .add-cart-btn-cyber:hover { background: var(--neon-red); border-color: var(--neon-red); box-shadow: 0 0 15px var(--neon-red); color: white; }
+</style>
+
+<div id="hero-particles">
+    <div class="hero-content">
+        <h1 class="hero-glitch">VELORA PRIME</h1>
+        <div class="hero-typed"><span id="typed-text"></span></div>
+        <div class="mt-5">
+            <button class="add-cart-btn-cyber" style="width: auto; padding: 15px 50px; font-size: 1.2rem; display:inline-block;" onclick="scrollToProducts()">
+                MAĞAZAYA GİRİŞ
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="mainSlider" class="carousel slide cyber-slider" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="2"></button>
+    </div>
+
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <div class="slider-overlay"></div>
+            <img src="https://images.unsplash.com/photo-1616588589676-60b30c3c1681?q=80&w=2670&auto=format&fit=crop" class="slider-img" alt="Teknoloji">
+            <div class="slider-content">
+                <div class="slider-badge animate-up" style="background:var(--neon-blue); color:black;">OYUN & TEKNOLOJİ</div>
+                <h1 class="slider-title animate-up delay-1">SINIRLARI<br><span style="color:var(--neon-blue)">ZORLA</span></h1>
+                <p class="slider-desc animate-up delay-2" style="border-color:var(--neon-blue)">Son nesil konsollar, oyuncu ekipmanları.</p>
+                <div class="animate-up delay-3"><button class="btn-cyber" style="background:var(--neon-blue); color:black;" onclick="scrollToProducts()">İNCELE</button></div>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <div class="slider-overlay"></div>
+            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=2670&auto=format&fit=crop" class="slider-img" alt="Ev">
+            <div class="slider-content">
+                <div class="slider-badge animate-up" style="background:var(--neon-yellow); color:black;">EV & YAŞAM</div>
+                <h1 class="slider-title animate-up delay-1">EVİNİN<br><span style="color:var(--neon-yellow)">MODU</span></h1>
+                <p class="slider-desc animate-up delay-2" style="border-color:var(--neon-yellow)">Akıllı ev aletlerinden, premium kahve makinelerine.</p>
+                <div class="animate-up delay-3"><button class="btn-cyber" style="background:var(--neon-yellow); color:black;" onclick="scrollToProducts()">KEŞFET</button></div>
+            </div>
+        </div>
+         <div class="carousel-item">
+            <div class="slider-overlay"></div>
+            <img src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?q=80&w=2670&auto=format&fit=crop" class="slider-img" alt="Outdoor">
+            <div class="slider-content">
+                <div class="slider-badge animate-up">OUTDOOR</div>
+                <h1 class="slider-title animate-up delay-1">DOĞAYA<br><span style="color:var(--neon-red)">KARIŞ</span></h1>
+                <p class="slider-desc animate-up delay-2" style="border-color:var(--neon-red)">Kamp ekipmanları ve macera.</p>
+                <div class="animate-up delay-3"><button class="btn-cyber" onclick="scrollToProducts()">MACERA</button></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="flash-deal-bar">
+    <div class="d-flex align-items-center gap-3">
+        <i class="fa-solid fa-bolt fa-2x text-danger animate__animated animate__flash animate__infinite"></i>
+        <div>
+            <h4 class="m-0 fw-bold" style="font-family:'Chakra Petch'">FLASH İNDİRİM</h4>
+            <small class="text-muted">Sınırlı Süre</small>
+        </div>
+    </div>
+    <div class="d-flex gap-3 ms-4">
+        <div class="countdown-box"><span id="d-hours">00</span><span class="countdown-label">SAAT</span></div>
+        <div class="countdown-box"><span id="d-mins">00</span><span class="countdown-label">DAKİKA</span></div>
+        <div class="countdown-box"><span id="d-secs">00</span><span class="countdown-label">SANİYE</span></div>
+    </div>
+</div>
+
+<div class="container-fluid px-5 py-5" id="product-section">
+    <div class="row">
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="cyber-sidebar reveal-left">
+                <h4 class="filter-header"><i class="fa-solid fa-filter me-2"></i> FİLTRELER</h4>
+                <div class="mb-4">
+                    <h6 class="text-white mb-3">KATEGORİLER</h6>
+                    @await Component.InvokeAsync("CategoryMenu")
+                </div>
+                <div class="p-3 border border-secondary rounded text-center mt-4">
+                    <i class="fa-solid fa-gem text-info fa-2x mb-2"></i>
+                    <p class="small text-muted mb-0">Premium Üyelere Özel</p>
+                    <strong class="text-white">%20 EKSTRA İNDİRİM</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-white fw-bold" style="font-family:'Chakra Petch'">VİTRİN <span style="color:var(--neon-red)">ÜRÜNLERİ</span></h2>
+                <div class="text-muted small">Toplam @Model.Count ürün listelendi</div>
+            </div>
+
+            <div class="row">
+                @if (Model.Count == 0)
+                {
+                    <div class="col-12 text-center text-white py-5 border border-secondary border-dashed">
+                        <h3>Veritabanı Boş Kanka!</h3>
+                        <p>Henüz ürün eklenmemiş.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var urun in Model)
+                    {
+                        <div class="col-md-4 card-3d-wrap reveal-bottom">
+                            <div class="card-3d" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.3">
+                                
+                                <span class="card-badge-cyber">YENİ</span>
+                                
+                                <div class="card-img-box" onclick="goToDetail(@urun.Id)">
+                                    <img src="@urun.ImageUrl" alt="@urun.Name">
+                                    
+                                    <div class="card-overlay-actions" onclick="event.stopPropagation()">
+                                        <div class="action-btn-cyber" title="Favori" onclick="toggleHeart(this)"><i class="fa-regular fa-heart"></i></div>
+                                        <div class="action-btn-cyber" title="Hızlı Bakış" onclick="openCyberModal(@urun.Id, '@urun.Name', '@urun.Price', '@urun.ImageUrl')"><i class="fa-regular fa-eye"></i></div>
+                                        <div class="action-btn-cyber" title="Karşılaştır"><i class="fa-solid fa-code-compare"></i></div>
+                                    </div>
+                                </div>
+
+                                <div class="card-info">
+                                    <h5 class="card-title-cyber" onclick="goToDetail(@urun.Id)">@urun.Name</h5>
+                                    
+                                    <p class="card-desc-cyber">@urun.Description</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="card-price-cyber">@urun.Price ₺</div>
+                                        <div class="text-warning small"><i class="fa-solid fa-star"></i> 4.9</div>
+                                    </div>
+
+                                    <a href="/Cart/AddToCart/@urun.Id" class="add-cart-btn-cyber">
+                                        <i class="fa-solid fa-cart-plus me-2"></i> SEPETE EKLE
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ultraModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-white border border-danger">
+            <div class="row g-0">
+                <div class="col-md-6">
+                    <img id="m-img" src="" class="img-fluid h-100 object-fit-cover">
+                </div>
+                <div class="col-md-6 p-4">
+                    <button type="button" class="btn-close btn-close-white float-end" data-bs-dismiss="modal"></button>
+                    <h3 id="m-title" class="fw-bold mt-4" style="font-family:'Chakra Petch'"></h3>
+                    <h2 class="text-danger fw-bold my-3" id="m-price"></h2>
+                    <p class="text-muted">Bu ürün Velora Prime özel serisidir. Sınırlı stok.</p>
+                    
+                    <a id="modal-cart-btn" href="#" class="btn btn-danger w-100 mt-2 rounded-0 py-3 fw-bold">
+                        <i class="fa-solid fa-cart-shopping me-2"></i> SEPETE EKLE
+                    </a>
+                    
+                    <button class="btn btn-outline-light w-100 mt-2 rounded-0" data-bs-dismiss="modal">KAPAT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function goToDetail(id) {
+        window.location.href = '/Home/Detail/' + id;
+    }
+
+    // --- PARTICLES AYARLARI ---
+    particlesJS("hero-particles", {
+        "particles": {
+            "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+            "color": { "value": "#ff003c" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.5, "random": false },
+            "size": { "value": 3, "random": true },
+            "line_linked": { "enable": true, "distance": 150, "color": "#00f3ff", "opacity": 0.4, "width": 1 },
+            "move": { "enable": true, "speed": 4, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false }
+        },
+        "interactivity": {
+            "detect_on": "canvas",
+            "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" } },
+            "modes": { "repulse": { "distance": 200, "duration": 0.4 } }
+        },
+        "retina_detect": true
+    });
+
+    // --- TYPED EFFECT ---
+    var typed = new Typed('#typed-text', {
+        strings: ['TEKNOLOJİ.', 'EV & YAŞAM.', 'OUTDOOR & KAMP.', 'MODA & GİYİM.'],
+        typeSpeed: 50, backSpeed: 30, loop: true
+    });
+
+    // --- SCROLL REVEAL ---
+    ScrollReveal().reveal('.reveal-left', { origin: 'left', distance: '50px', duration: 1000 });
+    ScrollReveal().reveal('.reveal-bottom', { origin: 'bottom', distance: '50px', duration: 1000, interval: 200 });
+
+    // --- COUNTDOWN TIMER ---
+    function updateTimer() {
+        const now = new Date();
+        const hours = 23 - now.getHours();
+        const mins = 59 - now.getMinutes();
+        const secs = 59 - now.getSeconds();
+        document.getElementById("d-hours").innerText = hours < 10 ? "0"+hours : hours;
+        document.getElementById("d-mins").innerText = mins < 10 ? "0"+mins : mins;
+        document.getElementById("d-secs").innerText = secs < 10 ? "0"+secs : secs;
+    }
+    setInterval(updateTimer, 1000);
+
+    function scrollToProducts() { document.getElementById("product-section").scrollIntoView({ behavior: 'smooth' }); }
+
+    function toggleHeart(btn) {
+        let icon = btn.querySelector("i");
+        if(icon.classList.contains("fa-regular")) {
+            icon.classList.remove("fa-regular"); icon.classList.add("fa-solid"); icon.style.color = "#ff003c";
+        } else {
+            icon.classList.add("fa-regular"); icon.classList.remove("fa-solid"); icon.style.color = "white";
+        }
+    }
+
+    // --- MODAL AÇMA (Backend Bağlantılı) ---
+    function openCyberModal(id, name, price, img) {
+        document.getElementById("m-title").innerText = name;
+        document.getElementById("m-price").innerText = price + " ₺";
+        document.getElementById("m-img").src = img;
+        
+        // Modal içindeki butona doğru linki veriyoruz
+        document.getElementById("modal-cart-btn").href = "/Cart/AddToCart/" + id;
+
+        var myModal = new bootstrap.Modal(document.getElementById('ultraModal'));
+        myModal.show();
+    }
+</script>

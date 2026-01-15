@@ -1,0 +1,24 @@
+<div class="container mt-5 text-white">
+    <form action="/AI/Test" method="post" class="mb-5">
+        <label>Metin Yaz:</label>
+        <input type="text" name="text" class="form-control bg-dark text-white">
+        <button type="submit" class="btn btn-danger mt-2">METNİ ÇEVİR</button>
+    </form>
+
+    <form action="/AI/TestImage" method="post" enctype="multipart/form-data">
+        <label>Resim Seç:</label>
+        <input type="file" name="imageFile" class="form-control bg-dark text-white">
+        <button type="submit" class="btn btn-info mt-2">RESMİ ANALİZ ET</button>
+    </form>
+
+    @if (ViewBag.Vector != null)
+    {
+        <div class="mt-4 p-3 border border-warning">
+            <h5>Sonuç:</h5>
+            <p>Vektör Boyutu: @ViewBag.Vector.Length</p>
+            <div style="max-height: 150px; overflow-y: auto;" class="small">
+                @string.Join(", ", ViewBag.Vector)
+            </div>
+        </div>
+    }
+</div>

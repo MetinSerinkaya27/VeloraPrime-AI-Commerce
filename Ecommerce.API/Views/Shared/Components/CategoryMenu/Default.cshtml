@@ -1,0 +1,18 @@
+@model List<Ecommerce.Domain.Entities.Category>
+
+<li class="nav-item">
+    <a class="nav-link nav-link-premium" href="/Home/Index">TÜM ÜRÜNLER</a>
+</li>
+
+@foreach (var item in Model)
+{
+    <li class="nav-item">
+        <a class="nav-link nav-link-premium" href="/Home/Index?categoryId=@item.Id">
+            @item.Name.ToUpper()
+        </a>
+    </li>
+}
+
+<li class="nav-item">
+    <a class="nav-link nav-link-premium text-danger" href="#">İNDİRİM 🔥</a>
+</li>           

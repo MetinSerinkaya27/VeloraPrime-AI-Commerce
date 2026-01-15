@@ -1,0 +1,88 @@
+@using Ecommerce.Domain.Entities
+@model IEnumerable<Product>
+
+@{
+    ViewData["Title"] = "Velora Prime - Koleksiyon";
+    // HATA DÜZELTMESİ: Veritabanındaki Id'lerin int olduğu doğrulandı
+    var scores = ViewBag.Scores as Dictionary<int, double>; 
+}
+
+<div class="container mt-4">
+    <div class="visual-search-container p-4 rounded-3 border border-secondary shadow-lg mb-5" 
+         style="background-color: #0b0c10; border: 1px solid #1f2833 !important;">
+        
+        <div class="d-flex align-items-center mb-3">
+            <i class="fas fa-camera-retro text-info fa-2x me-3"></i>
+            <h4 class="text-info m-0" style="font-family: 'Chakra Petch', sans-serif; letter-spacing: 1px;">
+                FOTOĞRAF İLE ÜRÜN BUL
+            </h4>
+        </div>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger border-0 shadow-sm mb-3 bg-dark text-danger fw-bold">
+                <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            </div>
+        }
+
+        <form action="/Product/SearchByImage" method="post" enctype="multipart/form-data">
+            <div class="input-group">
+                <input type="file" name="upload" class="form-control bg-dark text-white border-secondary" required accept="image/*">
+                <button type="submit" class="btn btn-info px-4 fw-bold">ARA</button>
+            </div>
+            <small class="text-muted mt-2 d-block">
+                * Resminiz CLIP modeli ile 512 boyutlu vektöre dönüştürülerek aranır.
+            </small>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        @if (Model != null && Enumerable.Any(Model))
+        {
+            foreach (var item in Model)
+            {
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="card h-100 bg-dark text-white border-0 shadow-sm product-card position-relative">
+                        
+                        @if (scores != null && scores.ContainsKey(item.Id))
+                        {
+                            <div class="position-absolute top-0 start-0 m-2 badge bg-info text-dark shadow-sm z-index-2">
+                                <i class="fas fa-robot"></i> % @(Math.Round(scores[item.Id] * 100, 1)) Eşleşme
+                            </div>
+                        }
+
+                        <div class="img-wrapper overflow-hidden p-2">
+                            <img src="@item.ImageUrl" 
+                                 class="card-img-top shadow-sm" 
+                                 style="height: 250px; object-fit: cover; border-radius: 15px;" 
+                                 alt="@item.Name - Velora Prime">
+                        </div>
+
+                        <div class="card-body">
+                            <h5 class="card-title text-uppercase" style="font-size: 0.85rem; font-weight: 700;">@item.Name</h5>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="text-info fw-bold fs-5">₺@item.Price.ToString("N2")</span>
+                                <a href="#" class="btn btn-sm btn-outline-info rounded-pill">İncele</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <h5 class="text-muted">Görüntülenecek ürün bulunamadı.</h5>
+                <a href="/Product" class="btn btn-link text-info">Tüm Ürünleri Listele</a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .product-card { transition: all 0.3s ease; background-color: #161b22 !important; }
+    .product-card:hover { transform: translateY(-10px); background-color: #1f2833 !important; }
+    .btn-info { background-color: #00d1ff; border: none; color: #000; }
+    .btn-info:hover { background-color: #00b8e6; color: #fff; }
+    .z-index-2 { z-index: 2; }
+</style>

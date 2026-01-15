@@ -1,0 +1,164 @@
+@model List<Ecommerce.Domain.Entities.Product>
+
+@{
+    ViewData["Title"] = "ADMIN DASHBOARD";
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
+
+<style>
+    /* Tablo Stili */
+    .cyber-table {
+        background: rgba(0,0,0,0.8);
+        border: 1px solid #333;
+        color: #fff;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px; /* Satırlar arası boşluk */
+    }
+    
+    .cyber-table thead th {
+        border-bottom: 2px solid var(--neon-red);
+        color: var(--neon-red);
+        font-family: 'Chakra Petch';
+        padding: 15px;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .cyber-table tbody tr {
+        background: rgba(255,255,255,0.05);
+        transition: 0.3s;
+    }
+    
+    .cyber-table tbody tr:hover {
+        background: rgba(255, 0, 60, 0.1);
+        transform: scale(1.01);
+        box-shadow: 0 0 15px rgba(255, 0, 60, 0.1);
+    }
+
+    .cyber-table td {
+        padding: 15px;
+        vertical-align: middle;
+        border-top: 1px solid #222;
+        border-bottom: 1px solid #222;
+    }
+
+    /* Ekleme Butonu */
+    .cyber-btn-add {
+        background: var(--neon-blue);
+        color: #000;
+        font-weight: bold;
+        font-family: 'Chakra Petch';
+        padding: 10px 25px;
+        border: none;
+        clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.3s;
+    }
+    .cyber-btn-add:hover {
+        background: #fff;
+        color: var(--neon-blue);
+        transform: translateX(5px);
+        box-shadow: 0 0 15px var(--neon-blue);
+    }
+</style>
+
+<div class="container py-5 mt-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-white mb-0" style="font-family: 'Chakra Petch'">YÖNETİM <span style="color:var(--neon-red)">PANELİ</span></h2>
+            <small class="text-muted">Toplam @Model.Count ürün listeleniyor</small>
+        </div>
+        <a href="/Admin/Create" class="cyber-btn-add">
+            <i class="fa-solid fa-plus me-2"></i> YENİ ÜRÜN EKLE
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table cyber-table table-borderless">
+            <thead>
+                <tr>
+                    <th>GÖRSEL</th>
+                    <th>ÜRÜN ADI</th>
+                    <th>FİYAT</th>
+                    <th>STOK</th>
+                    <th class="text-end">İŞLEMLER</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td style="width: 100px;">
+                            <img src="@item.ImageUrl" width="70" height="70" style="object-fit:cover; border-radius:8px; border:1px solid #444;">
+                        </td>
+                        <td>
+                            <div class="fw-bold text-white fs-5" style="font-family:'Chakra Petch'">@item.Name</div>
+                            <small class="text-muted">ID: @item.Id</small>
+                        </td>
+                        <td style="color:var(--neon-blue); font-family:'Courier New'; font-weight:bold; font-size:1.1rem;">
+                            @item.Price ₺
+                        </td>
+                        <td>
+                            @if(item.StockQuantity < 10)
+                            {
+                                <span class="badge bg-danger text-black fw-bold animate__animated animate__pulse animate__infinite">KRİTİK: @item.StockQuantity</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success text-black fw-bold">@item.StockQuantity ADET</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                         <a href="/Admin/Edit/@item.Id" class="btn btn-sm btn-outline-warning me-2" title="Düzenle">
+    <i class="fa-solid fa-pen"></i>
+</a>
+                            <a href="javascript:void(0);" onclick="deleteProduct(@item.Id)" class="btn btn-sm btn-outline-danger" title="Sil">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5 border border-secondary border-dashed mt-3">
+                <i class="fa-solid fa-box-open fa-3x mb-3"></i>
+                <h4>Veritabanı Bomboş!</h4>
+                <p>Hemen sağ üstten yeni bir ürün ekle.</p>
+            </div>
+        }
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function deleteProduct(id) {
+        Swal.fire({
+            title: 'EMİN MİSİN AGA?',
+            text: "Bu ürünü veritabanından kalıcı olarak siliyorum. Geri dönüşü yok!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ff003c', // Neon Kırmızı
+            cancelButtonColor: '#333',     // Koyu Gri
+            confirmButtonText: 'EVET, SİL GİTSİN!',
+            cancelButtonText: 'VAZGEÇ',
+            background: '#0a0a0a',         // Arka plan Siyah
+            color: '#fff',                 // Yazılar Beyaz
+            iconColor: '#ff003c',          // İkon Rengi
+            reverseButtons: true           // Butonların yerini değiştir
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Kullanıcı EVET derse Controller'daki Delete metoduna git
+                window.location.href = '/Admin/Delete/' + id;
+            }
+        })
+    }
+</script>

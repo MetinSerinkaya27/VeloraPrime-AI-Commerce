@@ -1,0 +1,26 @@
+
+@model List<Ecommerce.Domain.Entities.Product>
+
+<div class="mt-5 pt-5 border-top border-secondary animate__animated animate__fadeInUp">
+    <h3 class="text-white mb-4" style="font-family:'Chakra Petch'">BUNLARI DA <span style="color:var(--neon-red)">BEĞENEBİLİRSİN</span></h3>
+    
+    <div class="row">
+        @foreach (var urun in Model)
+        {
+            <div class="col-md-3 col-6 mb-4">
+                <div class="mini-card" style="cursor: pointer;" onclick="window.location.href='/Home/Detail/@urun.Id'">
+                    <img src="@urun.ImageUrl" class="img-fluid" style="height: 200px; width: 100%; object-fit: cover; transition: 0.3s;">
+                    <div class="mini-card-body p-3" style="background: #111; border: 1px solid #333; border-top: none;">
+                        <h6 class="mini-title text-white text-truncate" style="font-family: 'Chakra Petch';">@urun.Name</h6>
+                        <div class="mini-price fw-bold" style="color: var(--neon-red);">@urun.Price ₺</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .mini-card:hover img { transform: scale(1.05); }
+    .mini-card:hover .mini-card-body { border-color: var(--neon-red); }
+</style>
