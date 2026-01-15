@@ -1,15 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
-using Ecommerce.API.Models;
-using Ecommerce.API.Services;
-using Ecommerce.Infrastructure.Persistence;
+using Ecommerce.API.Services; // IBasketService
+using Ecommerce.API.Models;   // CartViewModel
+using Ecommerce.Infrastructure.Persistence; // Veritabanı için gerekli
+using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.API.Controllers
 {
     public class CartController : Controller
     {
         private readonly IBasketService _basketService;
-        private readonly ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context; // <-- YENİ: Veritabanı bağlantısı
 
+        // Constructor'a context'i de ekliyoruz
         public CartController(IBasketService basketService, ApplicationDbContext context)
         {
             _basketService = basketService;
@@ -18,34 +20,87 @@ namespace Ecommerce.API.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var userId = GetUserId();
-            var basket = await _basketService.GetBasketAsync(userId) ?? new CartViewModel();
-            return View(basket);
+            var basket = await _basketService.GetBasketAsync("1"); 
+            return View(basket ?? new CartViewModel());
         }
 
-        public async Task<IActionResult> AddToCart(int id)
+        // SEPETE EKLEME (GÜNCELLENDİ: Veriyi DB'den çeker) 🚀
+        public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
         {
-            var product = _context.Products.Find(id);
-            if (product == null) return RedirectToAction("Index", "Home");
+            string userId = "1"; // Test kullanıcısı
 
-            var userId = GetUserId();
+            // 1. Önce ürünün gerçek bilgilerini Veritabanından bul
+            var product = await _context.Products.FindAsync(productId);
+
+            if (product == null)
+            {
+                TempData["Error"] = "Ürün bulunamadı!";
+                return RedirectToAction("Index", "Home"); // Veya Product/Index
+            }
+
+            // 2. Mevcut sepeti Mongo'dan çek
             var basket = await _basketService.GetBasketAsync(userId) ?? new CartViewModel();
 
-            var existingItem = basket.CartItems.FirstOrDefault(x => x.ProductId == id);
-            if (existingItem != null) existingItem.Quantity++;
-            else basket.CartItems.Add(new CartItem { ProductId = product.Id, ProductName = product.Name, Price = product.Price, ImageUrl = product.ImageUrl, Quantity = 1 });
+            // 3. Sepette bu ürün var mı kontrol et
+            var existingItem = basket.CartItems.FirstOrDefault(x => x.ProductId == productId);
 
+            if (existingItem != null)
+            {
+                // Varsa adedini artır
+                existingItem.Quantity += quantity;
+            }
+            else
+            {
+                // Yoksa yeni ekle (Bilgileri DB'den alıyoruz, garantili!)
+                basket.CartItems.Add(new CartItem
+                {
+                    ProductId = product.Id,
+                    ProductName = product.Name,
+                    Price = product.Price, // Güncel fiyat
+                    Quantity = quantity,
+                    ImageUrl = product.ImageUrl
+                });
+            }
+
+            // 4. Sepeti kaydet
             await _basketService.UpdateBasketAsync(userId, basket);
+
+            TempData["Success"] = "Ürün sepete eklendi";
+            
+            // Sepet sayfasına gitmek yerine, geldiği yere dönsün istersen:
+            // return Redirect(Request.Headers["Referer"].ToString());
+            return RedirectToAction("Index"); // Sepete git
+        }
+
+        // Adet Azalt
+        public async Task<IActionResult> Decrease(int productId)
+        {
+            string userId = "1";
+            var basket = await _basketService.GetBasketAsync(userId);
+
+            if (basket != null)
+            {
+                var item = basket.CartItems.FirstOrDefault(x => x.ProductId == productId);
+                if (item != null)
+                {
+                    if (item.Quantity > 1) item.Quantity--;
+                    else basket.CartItems.Remove(item);
+                    
+                    await _basketService.UpdateBasketAsync(userId, basket);
+                }
+            }
             return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> RemoveFromCart(int id)
+        // Sil
+        public async Task<IActionResult> Remove(int productId)
         {
-            var userId = GetUserId();
+            string userId = "1";
             var basket = await _basketService.GetBasketAsync(userId);
+
             if (basket != null)
             {
-                var item = basket.CartItems.FirstOrDefault(x => x.ProductId == id);
+                var item = basket.CartItems.FirstOrDefault(x => x.ProductId == productId);
                 if (item != null)
                 {
                     basket.CartItems.Remove(item);
@@ -54,14 +109,12 @@ namespace Ecommerce.API.Controllers
             }
             return RedirectToAction("Index");
         }
-
-        // Çerez ile Kullanıcı Takibi
-        private string GetUserId()
+        
+        // Hatalı (0 ID'li) sepeti temizlemek için geçici metod
+        public async Task<IActionResult> ClearBasket()
         {
-            if (Request.Cookies.TryGetValue("VeloraBasketId", out string userId)) return userId;
-            userId = Guid.NewGuid().ToString();
-            Response.Cookies.Append("VeloraBasketId", userId, new CookieOptions { Expires = DateTime.Now.AddDays(7) });
-            return userId;
+            await _basketService.DeleteBasketAsync("1");
+            return RedirectToAction("Index");
         }
     }
 }

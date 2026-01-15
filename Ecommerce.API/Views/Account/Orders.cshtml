@@ -1,0 +1,102 @@
+@model List<Ecommerce.Domain.Entities.Order>
+@{
+    ViewData["Title"] = "SİPARİŞLERİM";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .cyber-table-container {
+        background: rgba(10, 10, 10, 0.95);
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    .cyber-table {
+        width: 100%;
+        color: #fff;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+    .cyber-table th {
+        color: var(--neon-blue);
+        font-family: 'Chakra Petch';
+        text-transform: uppercase;
+        padding: 15px;
+        border-bottom: 2px solid var(--neon-blue);
+    }
+    .cyber-table td {
+        background: rgba(255,255,255,0.05);
+        padding: 20px;
+        vertical-align: middle;
+    }
+    .cyber-table tr:hover td {
+        background: rgba(255,255,255,0.1);
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+    }
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        font-family: 'Chakra Petch';
+    }
+    .status-approved { background: rgba(0, 255, 0, 0.2); color: #00ff00; border: 1px solid #00ff00; }
+    .btn-detail {
+        border: 1px solid var(--neon-red);
+        color: var(--neon-red);
+        padding: 5px 15px;
+        text-decoration: none;
+        transition: 0.3s;
+        font-family: 'Chakra Petch';
+    }
+    .btn-detail:hover {
+        background: var(--neon-red);
+        color: white;
+    }
+</style>
+
+<div class="container py-5 mt-5">
+    <h2 class="text-white mb-4" style="font-family:'Chakra Petch'">GEÇMİŞ <span style="color:var(--neon-blue)">SİPARİŞLERİM</span></h2>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-dark border-secondary text-white">
+            Henüz hiç siparişin yok Aga. Vitrine dönüp bir şeyler kap!
+        </div>
+    }
+    else
+    {
+        <div class="cyber-table-container">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>SİPARİŞ NO</th>
+                        <th>TARİH</th>
+                        <th>DURUM</th>
+                        <th>TUTAR</th>
+                        <th>İŞLEM</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td style="font-family:'Courier New'">@item.OrderNumber</td>
+                            <td>@item.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <span class="status-badge status-approved">ONAYLANDI</span>
+                            </td>
+                            <td class="fw-bold text-info">@item.TotalAmount.ToString("N2") ₺</td>
+                            <td>
+                                <a href="/Account/OrderDetails/@item.Id" class="btn-detail">
+                                    DETAY <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "ARAMIZA KATIL";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<style>
+    /* Login sayfasındaki stilleri miras alır, sadece kart genişliği farklı */
+    .register-card {
+        width: 100%; max-width: 550px; /* Biraz daha geniş */
+        background: rgba(20, 20, 20, 0.85);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-top: 2px solid #dc2626; /* Neon Kırmızı */
+        border-radius: 12px; padding: 40px;
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.9);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    /* Diğer stiller Login sayfasının style bloğunda veya global CSS'de tanımlı varsayılıyor */
+    .input-group-cyber { position: relative; margin-bottom: 20px; }
+    .input-field { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid #333; color: #ddd; padding: 15px 15px 15px 50px; border-radius: 8px; font-size: 15px; transition: all 0.3s ease; }
+    .input-field:focus { border-color: #dc2626; box-shadow: 0 0 15px rgba(220, 38, 38, 0.5); background: rgba(0,0,0,0.6); outline: none; color: white; }
+    .input-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #666; font-size: 18px; transition: 0.3s; }
+    .input-field:focus + .input-icon { color: #dc2626; }
+    .btn-auth-red { width: 100%; padding: 15px; background: #dc2626; color: white; border: none; border-radius: 8px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all 0.3s; }
+    .btn-auth-red:hover { background: #b91c1c; box-shadow: 0 0 30px rgba(220, 38, 38, 0.5); }
+    .auth-link { color: #dc2626; text-decoration: none; font-weight: 600; transition: 0.3s; }
+    .auth-link:hover { color: white; text-shadow: 0 0 10px #dc2626; }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="auth-wrapper" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center;">
+    <div class="register-card">
+        <div class="text-center mb-4">
+             <h2 class="auth-title mb-2" style="font-family:'Chakra Petch'; color:white; font-weight:700;">YENİ ÜYELİK</h2>
+             <p class="text-muted small">Velora Prime'ın ayrıcalıklı dünyasına katıl.</p>
+        </div>
+
+        @if (ViewBag.Error != null) { <div class="alert alert-danger bg-transparent border-danger text-danger text-center"><i class="fa-solid fa-circle-exclamation me-2"></i>@ViewBag.Error</div> }
+
+        <form action="/Auth/Register" method="post">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group-cyber">
+                        <input type="text" name="FirstName" class="input-field" placeholder="Ad" required>
+                        <i class="fa-regular fa-user input-icon"></i>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group-cyber">
+                        <input type="text" name="LastName" class="input-field" placeholder="Soyad" required>
+                        <i class="fa-regular fa-user input-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group-cyber">
+                <input type="text" name="Username" class="input-field" placeholder="Kullanıcı Adı (Nick)" required>
+                <i class="fa-solid fa-at input-icon"></i>
+            </div>
+
+            <div class="input-group-cyber">
+                <input type="email" name="Email" class="input-field" placeholder="E-Posta Adresi" required>
+                <i class="fa-solid fa-envelope input-icon"></i>
+            </div>
+
+            <div class="input-group-cyber">
+                <input type="password" name="Password" class="input-field" placeholder="Güçlü Bir Şifre Belirle" required>
+                <i class="fa-solid fa-lock input-icon"></i>
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input bg-dark border-secondary" type="checkbox" id="terms" required>
+                <label class="form-check-label text-muted small" for="terms">
+                    <a href="#" class="auth-link">Kullanım Koşullarını</a> ve <a href="#" class="auth-link">Gizlilik Politikasını</a> okudum, kabul ediyorum.
+                </label>
+            </div>
+
+            <button type="submit" class="btn-auth-red">
+                HESABI OLUŞTUR <i class="fa-solid fa-rocket ms-2"></i>
+            </button>
+        </form>
+
+        <div class="text-center mt-4 text-muted small">
+            Zaten bir hesabın var mı? <a href="/Auth/Login" class="auth-link">Giriş Yap</a>
+        </div>
+    </div>
+</div>

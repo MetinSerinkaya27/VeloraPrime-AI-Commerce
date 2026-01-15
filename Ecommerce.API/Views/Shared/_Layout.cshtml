@@ -129,15 +129,52 @@
                         <button type="submit" class="btn-search-premium"><i class="fa-solid fa-magnifying-glass"></i></button>
                     </form>
                 </div>
-                <div class="col-md-3 col-4 d-flex justify-content-end align-items-center gap-4">
-                    <a href="#" class="icon-link"><i class="fa-regular fa-user"></i></a>
-                    <a href="#" class="icon-link"><i class="fa-regular fa-heart"></i></a>
-                   <a href="/Cart/Index" class="icon-link position-relative">
-    <i class="fa-solid fa-bag-shopping"></i>
-    <span class="cart-badge-red brand-font">2</span>
-</a>
-                    <button class="navbar-toggler d-md-none border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"><i class="fa-solid fa-bars"></i></button>
-                </div>
+   <div class="col-md-3 col-4 d-flex justify-content-end align-items-center gap-3">
+    
+    <a href="/Cart/Index" class="icon-link position-relative text-decoration-none" title="Sepetim">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span class="cart-badge-red brand-font">2</span>
+    </a>
+
+    @{
+        var username = Context.Session.GetString("Username");
+    }
+
+    @if (!string.IsNullOrEmpty(username))
+    {
+        <div class="dropdown">
+            <button class="btn btn-dark border-secondary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                <i class="fa-solid fa-user-astronaut text-danger"></i>
+                <span class="d-none d-lg-inline brand-font small">@username.ToUpper()</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow-lg border-danger">
+                <li><a class="dropdown-item" href="/Account/Orders"><i class="fa-solid fa-box me-2 text-info"></i> Siparişlerim</a></li>
+                
+                @if(username == "admin") { 
+                    <li><a class="dropdown-item" href="/Admin/Index"><i class="fa-solid fa-tools me-2 text-warning"></i> Yönetim Paneli</a></li>
+                }
+                
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger fw-bold" href="/Auth/Logout"><i class="fa-solid fa-power-off me-2"></i> Çıkış Yap</a></li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex gap-2">
+            <a href="/Auth/Login" class="btn btn-sm btn-outline-light brand-font" style="font-size: 12px;">
+                <i class="fa-solid fa-right-to-bracket"></i> GİRİŞ
+            </a>
+            <a href="/Auth/Register" class="btn btn-sm btn-danger brand-font" style="font-size: 12px;">
+                <i class="fa-solid fa-user-plus"></i> KAYIT
+            </a>
+        </div>
+    }
+
+    <button class="navbar-toggler d-md-none border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+</div>
             </div>
         </div>
     </header>

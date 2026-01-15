@@ -265,7 +265,7 @@
                                         <div class="text-warning small"><i class="fa-solid fa-star"></i> 4.9</div>
                                     </div>
 
-                                    <a href="/Cart/AddToCart/@urun.Id" class="add-cart-btn-cyber">
+                                    <a href="/Cart/AddToCart?productId=@urun.Id" class="add-cart-btn-cyber">
                                         <i class="fa-solid fa-cart-plus me-2"></i> SEPETE EKLE
                                     </a>
                                 </div>
@@ -359,14 +359,14 @@
         }
     }
 
-    // --- MODAL AÇMA (Backend Bağlantılı) ---
+    // --- MODAL AÇMA (DÜZELTİLDİ: JS İle Linki Güncelliyoruz) ---
     function openCyberModal(id, name, price, img) {
         document.getElementById("m-title").innerText = name;
         document.getElementById("m-price").innerText = price + " ₺";
         document.getElementById("m-img").src = img;
         
-        // Modal içindeki butona doğru linki veriyoruz
-        document.getElementById("modal-cart-btn").href = "/Cart/AddToCart/" + id;
+        // Modal içindeki butona doğru linki veriyoruz (Query String)
+        document.getElementById("modal-cart-btn").href = "/Cart/AddToCart?productId=" + id;
 
         var myModal = new bootstrap.Modal(document.getElementById('ultraModal'));
         myModal.show();

@@ -1,23 +1,38 @@
 using Ecommerce.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Ecommerce.API.Services; // Servislerin olduğu namespace
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. MVC ve View Desteğini Ekle (Eskiden sadece AddControllers vardı)
+// 1. MVC ve Session Desteğini Ekle
 builder.Services.AddControllersWithViews();
-// AI Servisini ve HTTP istemcisini sisteme tanıtıyoruz
-builder.Services.AddHttpClient<Ecommerce.API.Services.IAIService, Ecommerce.API.Services.AIService>();
+builder.Services.AddSession(); // <--- YENİ: Token'ı tutmak için şart!
+builder.Services.AddHttpContextAccessor(); // Session'a her yerden erişmek için
 
-// 2. Veritabanı Bağlantısı
+// 2. Servisleri Tanıt (Dependency Injection)
+// ---------------------------------------------------------
+// A. Node.js Auth Servisi (HttpClient ile)
+builder.Services.AddHttpClient<IAuthService, AuthService>();
+
+// B. AI Servisi (HttpClient ile)
+builder.Services.AddHttpClient<IAIService, AIService>();
+
+// C. MongoDB Sepet Servisi
+builder.Services.AddScoped<IBasketService, BasketService>();
+
+// D. MongoDB Log Servisi (YENİ)
+builder.Services.AddScoped<ILogService, LogService>();
+
+// 3. PostgreSQL Veritabanı Bağlantısı
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         b => b.MigrationsAssembly("Ecommerce.Infrastructure")
     ));
-builder.Services.AddScoped<Ecommerce.API.Services.IBasketService, Ecommerce.API.Services.BasketService>();
+
 var app = builder.Build();
 
-// 3. Hata Yönetimi
+// 4. Hata Yönetimi ve Pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -25,13 +40,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles(); // CSS ve Resimlerin çalışması için şart
+app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthorization();
+// 5. Oturum ve Yetkilendirme Sırası (ÇOK ÖNEMLİ)
+app.UseSession(); // <--- YENİ: Routing'den sonra, Auth'dan önce gelmeli
+app.UseAuthorization(); // Bu proje için şu an pasif ama dursun
 
-// 4. Rota Ayarı (Ana sayfa Home/Index olsun)
+// 6. Rota Ayarı
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

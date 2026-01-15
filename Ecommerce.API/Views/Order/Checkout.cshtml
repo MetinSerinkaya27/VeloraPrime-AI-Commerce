@@ -1,0 +1,122 @@
+@model Ecommerce.Domain.Entities.Order
+@{
+    ViewData["Title"] = "ÖDEME - VELORA PRIME";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* --- CHECKOUT STİLLERİ --- */
+    .checkout-container { background: rgba(5, 5, 5, 0.95); min-height: 100vh; padding-top: 50px; }
+    .cyber-form-card { background: rgba(20, 20, 20, 0.8); border: 1px solid #333; border-left: 3px solid var(--neon-blue); border-radius: 10px; padding: 40px; box-shadow: 0 0 20px rgba(0, 0, 0, 0.8); }
+    .cyber-input-group label { color: var(--neon-blue); font-family: 'Chakra Petch'; font-size: 0.9rem; margin-bottom: 8px; display: block; letter-spacing: 1px; }
+    .cyber-input { background: rgba(0, 0, 0, 0.6); border: 1px solid #444; color: white; padding: 15px; border-radius: 5px; width: 100%; transition: 0.3s; font-family: 'Courier New'; }
+    .cyber-input:focus { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); outline: none; background: black; }
+    .summary-card { background: linear-gradient(160deg, #111 0%, #0a0a0a 100%); border: 1px solid var(--neon-red); border-radius: 10px; padding: 30px; position: sticky; top: 100px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; color: #aaa; font-size: 0.9rem; }
+    .total-row { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 1px dashed #444; color: white; font-family: 'Chakra Petch'; font-size: 1.5rem; font-weight: bold; }
+    .credit-card-visual { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; padding: 20px; color: white; margin-bottom: 30px; position: relative; height: 180px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+    .chip { width: 50px; height: 35px; background: #ffd700; border-radius: 5px; margin-bottom: 20px; background-image: linear-gradient(135deg, #b8860b 25%, transparent 25%), linear-gradient(225deg, #b8860b 25%, transparent 25%), linear-gradient(45deg, #b8860b 25%, transparent 25%), linear-gradient(315deg, #b8860b 25%, transparent 25%); background-size: 10px 10px; }
+    .btn-complete { background: var(--neon-blue); color: black; width: 100%; padding: 15px; font-weight: bold; font-family: 'Chakra Petch'; text-transform: uppercase; border: none; clip-path: polygon(5% 0, 100% 0, 100% 80%, 95% 100%, 0 100%, 0 20%); transition: 0.3s; font-size: 1.1rem; cursor: pointer; }
+    .btn-complete:hover { background: white; box-shadow: 0 0 25px var(--neon-blue); }
+</style>
+
+<div class="checkout-container">
+    <div class="container">
+        <div class="text-center mb-5 animate__animated animate__fadeInDown">
+            <h1 class="text-white fw-bold display-4" style="font-family: 'Chakra Petch';">
+                GÜVENLİ <span style="color:var(--neon-blue)">ÖDEME</span>
+            </h1>
+            <p class="text-muted">Verileriniz 256-bit SSL ile şifrelenmektedir.</p>
+        </div>
+
+        <form action="/Order/Checkout" method="post">
+            <div class="row">
+                <div class="col-lg-7 mb-4 animate__animated animate__fadeInLeft">
+                    <div class="cyber-form-card">
+                        <h4 class="text-white mb-4" style="font-family:'Chakra Petch'">
+                            <i class="fas fa-truck-fast me-2 text-info"></i> TESLİMAT BİLGİLERİ
+                        </h4>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="cyber-input-group">
+                                    <label>ADINIZ</label>
+                                    <input type="text" name="FirstName" class="cyber-input" placeholder="Örn: Metin" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="cyber-input-group">
+                                    <label>SOYADINIZ</label>
+                                    <input type="text" name="LastName" class="cyber-input" placeholder="Örn: Serinkaya" required />
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <div class="cyber-input-group">
+                                    <label>E-POSTA ADRESİ</label>
+                                    <input type="email" name="Email" class="cyber-input" placeholder="ornek@email.com" required />
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <div class="cyber-input-group">
+                                    <label>TELEFON NUMARASI</label>
+                                    <input type="text" name="PhoneNumber" class="cyber-input" placeholder="05XX XXX XX XX" required />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="cyber-input-group">
+                                    <label>TESLİMAT ADRESİ</label>
+                                    <textarea name="Address" class="cyber-input" rows="3" placeholder="Mahalle, Sokak, No..." required></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <div class="cyber-input-group">
+                                    <label>ŞEHİR</label>
+                                    <input type="text" name="City" class="cyber-input" placeholder="İstanbul" required />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 animate__animated animate__fadeInRight">
+                    <div class="summary-card">
+                        <h4 class="text-white mb-4" style="font-family:'Chakra Petch'">
+                            <i class="far fa-credit-card me-2 text-danger"></i> ÖDEME YÖNTEMİ
+                        </h4>
+                        
+                        <div class="credit-card-visual">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="chip"></div>
+                                <i class="fab fa-cc-visa fa-2x opacity-50"></i>
+                            </div>
+                            <div class="mt-3">
+                                <h4 style="font-family:'Courier New'; letter-spacing:2px;">**** **** **** 4291</h4>
+                            </div>
+                            <div class="d-flex justify-content-between mt-4">
+                                <div><small class="d-block opacity-75" style="font-size:0.7rem">CARD HOLDER</small><span style="font-family:'Courier New'">METİN AGA</span></div>
+                                <div><small class="d-block opacity-75" style="font-size:0.7rem">EXPIRES</small><span style="font-family:'Courier New'">12/28</span></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-row"><span>Sipariş Tutarı</span><span class="text-white">***</span></div>
+                        <div class="summary-row"><span>Kargo Hizmeti</span><span class="text-success">ÜCRETSİZ</span></div>
+                        <div class="summary-row"><span>Hizmet Bedeli</span><span class="text-white">0.00 ₺</span></div>
+
+                        <div class="total-row">
+                            <span style="color:var(--neon-red)">TOPLAM</span>
+                            <span class="text-white">ÖDEME ADIMI</span>
+                        </div>
+
+                        <button type="submit" class="btn-complete mt-4">
+                            SİPARİŞİ ONAYLA <i class="fas fa-check-circle ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -62,11 +62,14 @@
         background: #222; color: white; border: 1px solid #444;
         width: 30px; height: 30px; border-radius: 50%;
         transition: 0.3s;
+        display: flex; align-items: center; justify-content: center;
+        text-decoration: none; cursor: pointer;
     }
     .btn-qty:hover { background: var(--neon-blue); color: black; border-color: var(--neon-blue); }
 
     .btn-delete-cyber {
         color: #666; transition: 0.3s; font-size: 1.2rem;
+        display: inline-block;
     }
     .btn-delete-cyber:hover { color: var(--neon-red); transform: scale(1.2); }
 
@@ -78,6 +81,7 @@
         position: sticky; top: 120px;
     }
 
+    /* Siparişi Tamamla Butonu Stili */
     .btn-checkout-cyber {
         background: var(--neon-red); color: white; width: 100%; padding: 15px;
         font-family: 'Chakra Petch'; font-weight: bold; font-size: 1.2rem; border: none;
@@ -95,16 +99,16 @@
         
         <div class="col-lg-8 animate__animated animate__fadeInLeft">
             <h2 class="text-white mb-4" style="font-family:'Chakra Petch'">
-                SEPETİM <span style="color:var(--neon-blue)">(@Model.CartItems.Sum(x=>x.Quantity) ÜRÜN)</span>
+                SEPETİM <span style="color:var(--neon-blue)">(@(Model.CartItems?.Sum(x => x.Quantity) ?? 0) ÜRÜN)</span>
             </h2>
 
-            @if (!Model.CartItems.Any())
+            @if (Model.CartItems == null || !Model.CartItems.Any())
             {
                 <div class="cyber-cart-container text-center py-5">
                     <i class="fa-solid fa-cart-arrow-down fa-4x text-muted mb-3"></i>
                     <h3 class="text-white">Sepetin Bomboş Kanka!</h3>
                     <p class="text-muted">Hemen vitrine dön ve bir şeyler kap.</p>
-                    <a href="/Home/Index" class="btn btn-outline-info mt-3" style="font-family:'Chakra Petch'">ALIŞVERİŞE BAŞLA</a>
+                    <a href="/Product/Index" class="btn btn-outline-info mt-3" style="font-family:'Chakra Petch'">ALIŞVERİŞE BAŞLA</a>
                 </div>
             }
             else
@@ -133,19 +137,27 @@
                                             </div>
                                         </div>
                                     </td>
+                                    
                                     <td class="text-center">
                                         <div class="d-flex align-items-center justify-content-center gap-2">
-                                            <button class="btn-qty"><i class="fa-solid fa-minus"></i></button>
-                                            <span class="fw-bold fs-5">@item.Quantity</span>
-                                            <a href="/Cart/AddToCart/@item.ProductId" class="btn-qty d-flex align-items-center justify-content-center text-decoration-none">
+                                            
+                                            <a href="/Cart/Decrease?productId=@item.ProductId" class="btn-qty">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </a>
+
+                                            <span class="fw-bold fs-5 text-white">@item.Quantity</span>
+                                            
+                                            <a href="/Cart/AddToCart?productId=@item.ProductId" class="btn-qty">
                                                 <i class="fa-solid fa-plus"></i>
                                             </a>
                                         </div>
                                     </td>
+                                    
                                     <td class="text-end" style="font-family:'Courier New'">@item.Price.ToString("N0") ₺</td>
                                     <td class="text-end text-info fw-bold" style="font-family:'Courier New'">@item.Total.ToString("N0") ₺</td>
+                                    
                                     <td class="text-end">
-                                        <a href="/Cart/RemoveFromCart/@item.ProductId" class="btn-delete-cyber" title="Sil">
+                                        <a href="/Cart/Remove?productId=@item.ProductId" class="btn-delete-cyber" title="Sil">
                                             <i class="fa-solid fa-trash"></i>
                                         </a>
                                     </td>
@@ -158,7 +170,7 @@
         </div>
 
         <div class="col-lg-4 animate__animated animate__fadeInRight">
-            @if (Model.CartItems.Any())
+            @if (Model.CartItems != null && Model.CartItems.Any())
             {
                 <div class="checkout-card">
                     <h4 class="text-white mb-4" style="font-family:'Chakra Petch'; border-bottom:1px solid #333; padding-bottom:10px;">
@@ -183,8 +195,8 @@
                         <span class="text-danger fs-3 fw-bold" style="font-family:'Courier New'">@Model.GrandTotal.ToString("N0") ₺</span>
                     </div>
 
-                    <a href="#" class="btn-checkout-cyber">
-                        SİPARİŞİ TAMAMLA <i class="fa-solid fa-chevron-right ms-2"></i>
+                    <a href="/Order/Checkout" class="btn-checkout-cyber">
+                        SİPARİŞİ TAMAMLA <i class="fas fa-chevron-right ms-2"></i>
                     </a>
                     
                     <div class="mt-3 text-center">
